@@ -1,0 +1,6 @@
+{
+  "name": "Cozy Corner",
+  "description": "Cozy Corner by sthar reid — 3D bookshelf, vinyl, CD & karaoke player, Hardcover sync, and community Wall of Thoughts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

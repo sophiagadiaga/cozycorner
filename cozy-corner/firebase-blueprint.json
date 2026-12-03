@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated Cozy Corner user profile, Pantone theme preferences, and connected service handles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "handle": { "type": "string", "description": "User handle (e.g. @soooophhhhhhhh)" },
+        "displayName": { "type": "string", "description": "Display name" },
+        "email": { "type": "string", "description": "Private user email (owner-only PII)" },
+        "photoUrl": { "type": "string", "description": "Profile photo URL" },
+        "bio": { "type": "string", "description": "Short cozy profile bio" },
+        "verifiedFounder": { "type": "boolean", "description": "Verified founder badge restricted to verified founder email" },
+        "activePalette": {
+          "type": "string",
+          "enum": ["peony_matcha", "spritz_lilac", "papaya_rooibos", "choco_therapy"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["EN", "IT", "FR", "ES"]
+        },
+        "moodLabel": { "type": "string" },
+        "publicProfile": { "type": "boolean" },
+        "spotifyUrl": { "type": "string" },
+        "spotifyConnected": { "type": "boolean" },
+        "appleMusicConnected": { "type": "boolean" },
+        "youtubeMusicConnected": { "type": "boolean" },
+        "hardcoverUsername": { "type": "string" },
+        "streakDays": { "type": "integer" },
+        "weeklyBookGoal": { "type": "integer" },
+        "showTulipsDecor": { "type": "boolean" },
+        "showCactusDecor": { "type": "boolean" },
+        "showCandleDecor": { "type": "boolean" },
+        "showFlowerDecor": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "uid",
+        "handle",
+        "displayName",
+        "email",
+        "photoUrl",
+        "bio",
+        "verifiedFounder",
+        "activePalette",
+        "language",
+        "moodLabel",
+        "publicProfile",
+        "spotifyUrl",
+        "spotifyConnected",
+        "appleMusicConnected",
+        "youtubeMusicConnected",
+        "hardcoverUsername",
+        "streakDays",
+        "weeklyBookGoal",
+        "showTulipsDecor",
+        "showCactusDecor",
+        "showCandleDecor",
+        "showFlowerDecor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookRecord": {
+      "title": "BookRecord",
+      "description": "A book stored in a user's Cozy Corner 3D bookshelf.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "divisionKey": {
+          "type": "string",
+          "enum": ["want_to_read", "currently_reading", "read", "favorites", "wishlist", "did_not_finish"]
+        },
+        "favorite": { "type": "boolean" },
+        "wishlist": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "review": { "type": "string" },
+        "pages": { "type": "integer" },
+        "releaseYear": { "type": "integer" },
+        "tags": { "type": "string" },
+        "spineColorArgb": { "type": "integer" },
+        "source": {
+          "type": "string",
+          "enum": ["hardcover", "google-books", "manual", "csv"]
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "author",
+        "coverUrl",
+        "divisionKey",
+        "favorite",
+        "wishlist",
+        "rating",
+        "review",
+        "pages",
+        "releaseYear",
+        "tags",
+        "spineColorArgb",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MusicRecord": {
+      "title": "MusicRecord",
+      "description": "A vinyl record, jewel-case CD, or track stored in a user's Cozy Corner music lounge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "album": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "previewUrl": { "type": "string" },
+        "formatKey": {
+          "type": "string",
+          "enum": ["vinyl", "cd", "track"]
+        },
+        "platformKey": {
+          "type": "string",
+          "enum": ["spotify", "apple_music", "youtube_music", "manual"]
+        },
+        "externalUrl": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "rating": { "type": "number" },
+        "review": { "type": "string" },
+        "accentColorArgb": { "type": "integer" },
+        "pinnedToHome": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "artist",
+        "album",
+        "coverUrl",
+        "previewUrl",
+        "formatKey",
+        "platformKey",
+        "externalUrl",
+        "durationMs",
+        "rating",
+        "review",
+        "accentColorArgb",
+        "pinnedToHome",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ThoughtNote": {
+      "title": "ThoughtNote",
+      "description": "A sticky note pinned on the community Wall of Thoughts board in Explore.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "anonymous": { "type": "boolean" },
+        "verifiedFounder": { "type": "boolean" },
+        "message": { "type": "string" },
+        "colorIndex": { "type": "integer" },
+        "likes": { "type": "integer" },
+        "visible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "authorHandle",
+        "anonymous",
+        "verifiedFounder",
+        "message",
+        "colorIndex",
+        "likes",
+        "visible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicCorner": {
+      "title": "PublicCorner",
+      "description": "Publicly discoverable PII-free showcase mirror of a user's Cozy Corner shelf and stats.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "verifiedFounder": { "type": "boolean" },
+        "mood": { "type": "string" },
+        "favoriteBook": { "type": "string" },
+        "spinningAlbum": { "type": "string" },
+        "bookCoverUrl": { "type": "string" },
+        "albumCoverUrl": { "type": "string" },
+        "themePreviewIndex": { "type": "integer" },
+        "publicProfile": { "type": "boolean" },
+        "bookCount": { "type": "integer" },
+        "musicCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "ownerUid",
+        "displayName",
+        "handle",
+        "verifiedFounder",
+        "mood",
+        "favoriteBook",
+        "spinningAlbum",
+        "bookCoverUrl",
+        "albumCoverUrl",
+        "themePreviewIndex",
+        "publicProfile",
+        "bookCount",
+        "musicCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document containing preferences and private PII."
+    },
+    "/users/{userId}/books/{bookId}": {
+      "schema": { "$ref": "#/entities/BookRecord" },
+      "description": "Owner-only subcollection of books on the user's 3D bookshelf."
+    },
+    "/users/{userId}/music/{itemId}": {
+      "schema": { "$ref": "#/entities/MusicRecord" },
+      "description": "Owner-only subcollection of vinyls, jewel-case CDs, and tracks."
+    },
+    "/wall_of_thoughts/{noteId}": {
+      "schema": { "$ref": "#/entities/ThoughtNote" },
+      "description": "Community sticky-note pinboard visible to signed-in users with length <= 280 chars."
+    },
+    "/public_corners/{cornerId}": {
+      "schema": { "$ref": "#/entities/PublicCorner" },
+      "description": "Public PII-free Cozy Corner showcase documents keyed by owner UID."
+    }
+  }
+}

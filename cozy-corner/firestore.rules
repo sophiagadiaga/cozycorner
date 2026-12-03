@@ -1,0 +1,332 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- HARDENED GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedFounderEmail() {
+      return isSignedIn() &&
+        request.auth.token.email == 'gadiagasophia8@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'handle', 'displayName', 'email', 'photoUrl', 'bio',
+          'verifiedFounder', 'activePalette', 'language', 'moodLabel',
+          'publicProfile', 'spotifyUrl', 'spotifyConnected',
+          'appleMusicConnected', 'youtubeMusicConnected', 'hardcoverUsername',
+          'streakDays', 'weeklyBookGoal', 'showTulipsDecor', 'showCactusDecor',
+          'showCandleDecor', 'showFlowerDecor', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'handle', 'displayName', 'email', 'photoUrl', 'bio',
+          'verifiedFounder', 'activePalette', 'language', 'moodLabel',
+          'publicProfile', 'spotifyUrl', 'spotifyConnected',
+          'appleMusicConnected', 'youtubeMusicConnected', 'hardcoverUsername',
+          'streakDays', 'weeklyBookGoal', 'showTulipsDecor', 'showCactusDecor',
+          'showCandleDecor', 'showFlowerDecor', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId &&
+        data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.email is string && data.email.size() <= 120 &&
+        data.photoUrl is string && data.photoUrl.size() <= 500 &&
+        data.bio is string && data.bio.size() <= 280 &&
+        data.verifiedFounder is bool && (!data.verifiedFounder || isVerifiedFounderEmail()) &&
+        data.activePalette is string && data.activePalette in ['peony_matcha', 'spritz_lilac', 'papaya_rooibos', 'choco_therapy'] &&
+        data.language is string && data.language in ['EN', 'IT', 'FR', 'ES'] &&
+        data.moodLabel is string && data.moodLabel.size() <= 40 &&
+        data.publicProfile is bool &&
+        data.spotifyUrl is string && data.spotifyUrl.size() <= 300 &&
+        data.spotifyConnected is bool &&
+        data.appleMusicConnected is bool &&
+        data.youtubeMusicConnected is bool &&
+        data.hardcoverUsername is string && data.hardcoverUsername.size() <= 60 &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        data.weeklyBookGoal is int && data.weeklyBookGoal >= 1 && data.weeklyBookGoal <= 500 &&
+        data.showTulipsDecor is bool &&
+        data.showCactusDecor is bool &&
+        data.showCandleDecor is bool &&
+        data.showFlowerDecor is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBook(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'author', 'coverUrl', 'divisionKey', 'favorite',
+          'wishlist', 'rating', 'review', 'pages', 'releaseYear', 'tags',
+          'spineColorArgb', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'title', 'author', 'coverUrl', 'divisionKey', 'favorite',
+          'wishlist', 'rating', 'review', 'pages', 'releaseYear', 'tags',
+          'spineColorArgb', 'spineTextColorArgb', 'hasCustomSpineStyle',
+          'source', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.author is string && data.author.size() >= 1 && data.author.size() <= 140 &&
+        data.coverUrl is string && data.coverUrl.size() <= 600 &&
+        data.divisionKey is string && data.divisionKey in ['want_to_read', 'currently_reading', 'read', 'favorites', 'wishlist', 'did_not_finish'] &&
+        data.favorite is bool &&
+        data.wishlist is bool &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.review is string && data.review.size() <= 1500 &&
+        data.pages is int && data.pages >= 0 && data.pages <= 10000 &&
+        data.releaseYear is int && data.releaseYear >= 0 && data.releaseYear <= 2100 &&
+        data.tags is string && data.tags.size() <= 200 &&
+        data.spineColorArgb is int &&
+        (!('spineTextColorArgb' in data) || data.spineTextColorArgb is int) &&
+        (!('hasCustomSpineStyle' in data) || data.hasCustomSpineStyle is bool) &&
+        data.source is string && data.source in ['hardcover', 'google-books', 'manual', 'csv'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMusicItem(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'artist', 'album', 'coverUrl', 'previewUrl',
+          'formatKey', 'platformKey', 'externalUrl', 'durationMs', 'rating',
+          'review', 'accentColorArgb', 'pinnedToHome', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'title', 'artist', 'album', 'coverUrl', 'previewUrl',
+          'formatKey', 'platformKey', 'externalUrl', 'durationMs', 'rating',
+          'review', 'accentColorArgb', 'pinnedToHome', 'createdAt', 'updatedAt'
+        ]) &&
+        data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.artist is string && data.artist.size() >= 1 && data.artist.size() <= 140 &&
+        data.album is string && data.album.size() <= 200 &&
+        data.coverUrl is string && data.coverUrl.size() <= 600 &&
+        data.previewUrl is string && data.previewUrl.size() <= 600 &&
+        data.formatKey is string && data.formatKey in ['vinyl', 'cd', 'track'] &&
+        data.platformKey is string && data.platformKey in ['spotify', 'apple_music', 'youtube_music', 'manual'] &&
+        data.externalUrl is string && data.externalUrl.size() <= 600 &&
+        data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 3600000 &&
+        data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+        data.review is string && data.review.size() <= 1500 &&
+        data.accentColorArgb is int &&
+        data.pinnedToHome is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidThoughtNote(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'authorHandle', 'anonymous',
+          'verifiedFounder', 'message', 'colorIndex', 'likes', 'visible',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'authorHandle', 'anonymous',
+          'verifiedFounder', 'message', 'colorIndex', 'likes', 'visible',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 40 &&
+        data.anonymous is bool &&
+        data.verifiedFounder is bool &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 280 &&
+        data.colorIndex is int && data.colorIndex >= 0 && data.colorIndex <= 10 &&
+        data.likes is int && data.likes >= 0 && data.likes <= 1000000 &&
+        data.visible is bool && data.visible == true &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPublicCorner(data, cornerId) {
+      return data.keys().hasAll([
+          'ownerUid', 'displayName', 'handle', 'verifiedFounder', 'mood',
+          'favoriteBook', 'spinningAlbum', 'bookCoverUrl', 'albumCoverUrl',
+          'themePreviewIndex', 'publicProfile', 'bookCount', 'musicCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid', 'displayName', 'handle', 'verifiedFounder', 'mood',
+          'favoriteBook', 'spinningAlbum', 'bookCoverUrl', 'albumCoverUrl',
+          'themePreviewIndex', 'publicProfile', 'bookCount', 'musicCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerUid is string && data.ownerUid == cornerId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+        data.verifiedFounder is bool && (!data.verifiedFounder || isVerifiedFounderEmail()) &&
+        data.mood is string && data.mood.size() <= 40 &&
+        data.favoriteBook is string && data.favoriteBook.size() <= 200 &&
+        data.spinningAlbum is string && data.spinningAlbum.size() <= 200 &&
+        data.bookCoverUrl is string && data.bookCoverUrl.size() <= 600 &&
+        data.albumCoverUrl is string && data.albumCoverUrl.size() <= 600 &&
+        data.themePreviewIndex is int && data.themePreviewIndex >= 0 && data.themePreviewIndex <= 3 &&
+        data.publicProfile is bool &&
+        data.bookCount is int && data.bookCount >= 0 && data.bookCount <= 50000 &&
+        data.musicCount is int && data.musicCount >= 0 && data.musicCount <= 50000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- 1. USERS (OWNER-ONLY PII ISOLATION) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'handle', 'displayName', 'email', 'photoUrl', 'bio',
+          'verifiedFounder', 'activePalette', 'language', 'moodLabel',
+          'publicProfile', 'spotifyUrl', 'spotifyConnected',
+          'appleMusicConnected', 'youtubeMusicConnected', 'hardcoverUsername',
+          'streakDays', 'weeklyBookGoal', 'showTulipsDecor', 'showCactusDecor',
+          'showCandleDecor', 'showFlowerDecor', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- 2. USER BOOKS SUBCOLLECTION ---
+      match /books/{bookId} {
+        allow get: if isOwner(userId) && isValidId(bookId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(bookId) &&
+          isValidBook(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(bookId) &&
+          isValidBook(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'author', 'coverUrl', 'divisionKey', 'favorite',
+            'wishlist', 'rating', 'review', 'pages', 'releaseYear', 'tags',
+            'spineColorArgb', 'spineTextColorArgb', 'hasCustomSpineStyle',
+            'source', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(bookId);
+      }
+
+      // --- 3. USER MUSIC SUBCOLLECTION ---
+      match /music/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidMusicItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidMusicItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'artist', 'album', 'coverUrl', 'previewUrl',
+            'formatKey', 'platformKey', 'externalUrl', 'durationMs', 'rating',
+            'review', 'accentColorArgb', 'pinnedToHome', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+    }
+
+    // --- 4. COMMUNITY WALL OF THOUGHTS ---
+    match /wall_of_thoughts/{noteId} {
+      allow get: if isSignedIn() && isValidId(noteId) && (resource == null || existing().visible == true);
+      allow list: if isSignedIn() && existing().visible == true;
+
+      allow create: if isSignedIn() &&
+        isValidId(noteId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().likes == 1 &&
+        (!incoming().verifiedFounder || (isVerifiedFounderEmail() && incoming().anonymous == false)) &&
+        isValidThoughtNote(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(noteId) &&
+        isValidThoughtNote(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().verifiedFounder == existing().verifiedFounder &&
+        incoming().anonymous == existing().anonymous &&
+        incoming().createdAt == existing().createdAt && (
+          // Action A: Any signed-in reader increments likes by +1
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'updatedAt']) &&
+            incoming().likes == existing().likes + 1
+          ) ||
+          // Action B: Author edits message or sticky-note color
+          (
+            existing().authorUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['message', 'colorIndex', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(noteId) && existing().authorUid == request.auth.uid;
+    }
+
+    // --- 5. PUBLIC COZY CORNERS (PII-FREE EXPLORE SHOWCASE) ---
+    match /public_corners/{cornerId} {
+      allow get: if isSignedIn() && isValidId(cornerId) &&
+        (cornerId == request.auth.uid || (resource != null && existing().publicProfile == true));
+      allow list: if isSignedIn() && existing().publicProfile == true;
+
+      allow create: if isOwner(cornerId) &&
+        isValidId(cornerId) &&
+        isValidPublicCorner(incoming(), cornerId);
+
+      allow update: if isOwner(cornerId) &&
+        isValidId(cornerId) &&
+        isValidPublicCorner(incoming(), cornerId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'handle', 'verifiedFounder', 'mood',
+          'favoriteBook', 'spinningAlbum', 'bookCoverUrl', 'albumCoverUrl',
+          'themePreviewIndex', 'publicProfile', 'bookCount', 'musicCount',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(cornerId) && isValidId(cornerId);
+    }
+  }
+}

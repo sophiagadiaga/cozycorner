@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidImage() {
+      return request.resource != null &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /avatars/{userId}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if isOwner(userId) && isValidImage();
+    }
+
+    match /covers/{userId}/{itemId} {
+      allow read: if request.auth != null;
+      allow write: if isOwner(userId) && isValidImage();
+    }
+  }
+}
